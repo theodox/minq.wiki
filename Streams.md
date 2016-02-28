@@ -262,6 +262,46 @@ separately -- but this pattern works for any arbitrary combination of attributes
 in the stream have the attribute.  In this form the query is issued to maya only once per stream, which is a big
 advantage over individually calling getAttr many times over.
 
+####group_by(selector)
+Uses <selector> to group the incoming stream into key-value pairs where the key is the result of the selector and the values are the items in the stream which match that selector.
+
+`selector` can be any arbitrary function which takes a stream value and produces a key value.  For convenience it can be an integer or string index into a data row as well
+
+Thus, for simple table lookups:
+
+```
+    cams = Cameras()
+    ortho = cams.get(Attribute, 'orthographic').get(Values)
+    table = cams.join(ortho = ortho)
+    for key, value in  table.group_by('ortho'):
+        print key, ":", value
+
+    # False : [dataRow(index=u'|persp|perspShape', ortho=False)]
+    # True : [dataRow(index=u'|front|frontShape', ortho=True), dataRow () ....]
+```
+
+or for more complex analysis:
+
+```
+    def poly_class (obj):
+        count = cmds.polyEvaluate(obj, v=True)
+        if count > 512: return 'high'
+        if count > 256: return 'medium'
+        return 'low'
+
+    for k, v in Meshes().group_by(poly_class):
+        print k, ":" , v
+
+    # medium : [u'|pSphere1|pSphereShape1']
+    # low : [u'|pCube1|pCubeShape1']
+```
+
+Since group_by results are always key-value pairs they can be turned directly into dictionaries:
+
+```
+    meshes_by_class = dict(Meshes().group_by(poly_class))
+```
+
 ------------
 ###Formatting Methods
 
