@@ -1,7 +1,7 @@
 A minq Stream represents an arbitrary stream of values.  Usually -- but not always -- this is a stream of Maya node names.
 
 In reality a Stream is a 'stored query', like a SQL statement: it's not a list of saved
-values but rather a chain of operations.  Simply declaring the stream _does not cause maya to do anything`:  the stream only issues commands and returns results when nned.  This happens when you iterate over a stream or call its `execute()` method:
+values but rather a chain of operations.  Simply declaring the stream _does not cause maya to do anything_:  the stream only issues commands and returns results when nned.  This happens when you iterate over a stream or call its `execute()` method:
 
 ```
 q = Scene(['top', 'front'])
