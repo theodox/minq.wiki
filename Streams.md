@@ -77,7 +77,7 @@ To find objects in the scene without knowing types, you'll typically start with 
 Since stream methods usually return streams, it's usually convenient to chain a block of operations into one statement.  For example
 
 ```
-    Scene().like('character').get(AllChildren).only(IKHandles).get(Parents)
+Scene().like('character').get(AllChildren).only(IKHandles).get(Parents)
 ```
 
 will find the parents of  ikHandles in the scene belonging to the root node 'character'.  Along the way it create 5 different streams -- but written this way it doesn't require temporary variables to store intermediate results.
@@ -111,11 +111,11 @@ These methods are used to narrow the scope of a stream by removing objects based
 Returns a new stream containing only items of the supplied types.  The types can be string typenames (such as
 'transforms' or 'shapes') or they can be minq.core.NodeType classes.  So
 ```
-   this_stream.only('transform')
+this_stream.only('transform')
 ```
 and
 ```
-   this_stream.only(Transform)
+this_stream.only(Transform)
 ```
 are equivalent.
 
@@ -124,8 +124,8 @@ A handful of special NodeTypes (such as ObjectsOnly or Assemblies) can't be comb
 if the optional namespace keyword is passed, this limits the stream to a given namespace.  You can use with with or without a node type filter:
 
 ``` 
-    my_stream.only(Meshes, namespace='character1')
-    character2_root = Assemblies().only(namespace = 'character2').first()
+my_stream.only(Meshes, namespace='character1')
+character2_root = Assemblies().only(namespace = 'character2').first()
 ```
 
 
@@ -139,8 +139,7 @@ return a truth-tested value.
 
     non_exportable = Meshes().where(too_large_to_export)
 ```
-
-where supports a special factory class to generate some kinds of test functions for you in a more succinct way:
+`where()` supports a special factory class to generate some kinds of test functions for you in a more succinct way:
 ```
      above_origin = Transforms.where(item.tx >= 0)
 ```
@@ -177,26 +176,15 @@ returns a streams containing the children of the stream <transforms>.
 
 Valid operations for `get()` are defined in the [minq.Projections] submodule.  The most common ones are:
 
-: Children:
-   The immediate children of the current stream
-
-: Parents:
-   The immediate parents of the current stream
-
-: AllChildren:
-   Everything in the Maya DAG below the contents of the current stream 
-
-: AllParents:
-   Everything in the Maya DAG above the contents of the current stream
-
-: History:
-   The upstream history for everything in the current stream
-
-: Future:
-	The downstream history for everything in the current Stream
-
-: Connections:
-    All of the DAG connections for the everything in the current stream
+|Name|Returns|
+|----:|-----:|
+|Children| The immediate children of the current stream|
+|Parents|The immediate parents of the current stream|
+|AllChildren|Everything in the Maya DAG below the contents of the current stream |
+|AllParents|Everything in the Maya DAG above the contents of the current stream|
+|History|The upstream history for everything in the current stream|
+|Future|The downstream history for everything in the current Stream|
+|Connections|All of the DAG connections for the everything in the current stream|
 
 ####append(*args, **kwargs)
 Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  
