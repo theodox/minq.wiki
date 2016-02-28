@@ -73,7 +73,7 @@ using("top", "persp")
 ```
 is equivalent to `Stream(['top', 'persp']).
 
-However, in  actual use most streams are created by a [NodeType] class: for example,  `Meshes()`  will yield all
+However, in  actual use most streams are created by a [NodeType](https://github.com/theodox/minq/wiki/Node-Types)  class: for example,  `Meshes()`  will yield all
 of the poly meshes in the scene as a Stream, while `Transforms()` will yield all the transforms. You can also 'initialize' a stream with a list or tuple if you already know the names of nodes or objects you're looking for: for example, you could start with only some cameras like this:
 
 ```
