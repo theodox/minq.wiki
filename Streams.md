@@ -35,7 +35,7 @@ any(Meshes().like('cube'))
 # True
 ```
 
-### Creating a stream.
+#### Creating a stream.
 
 Technically you can create a stream with any iterable value:  so 
 
@@ -72,7 +72,7 @@ In a case like this anything in the initial argument which does not match the no
 
 To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  
 
-### Chaining
+#### Chaining
 
 Since stream methods usually return streams, it's usually convenient to chain a block of operations into one statement.  For example
 
@@ -96,7 +96,7 @@ returns items that are only present in stream1 and not stream2
 ```
 stream1 & stream2
 ```
-returns only items that are common to both streams.  In all cases the result of the operation is new stream -- and, like the 
+returns only items that are common to both streams.  In all cases the result of the operation is new stream.  
 
 ------
 ## Methods
@@ -262,9 +262,8 @@ separately -- but this pattern works for any arbitrary combination of attributes
 in the stream have the attribute.  In this form the query is issued to maya only once per stream, which is a big
 advantage over individually calling getAttr many times over.
 
-
 ------------
-###Formatting
+###Formatting Methods
 
 These functions format the output of the stream. By default minq always returns long names, but depending on the operations you try 
 
