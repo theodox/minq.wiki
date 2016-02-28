@@ -1,7 +1,41 @@
 A minq Stream represents an arbitrary stream of values.  Usually -- but not always -- this is a stream of Maya node names.
-Usually -- but not always -- this stream is a 'stored query', like a SQL statement: it's not a list of saved
-values but rather a chain of operations.  This allows you to manipulate queries themselves, rather than their
-contents.  
+
+In reality a Stream is a 'stored query', like a SQL statement: it's not a list of saved
+values but rather a chain of operations.  Simply declaring the stream _does not cause maya to do anything`:  the stream only issues commands and returns results when nned.  This happens when you iterate over a stream or call its `execute()` method:
+
+```
+q = Scene(['top', 'front'])
+print q.execute()    # forces query 'q' to execute
+#[u'|top' , u'|front']
+
+for item in q:   # iterating also forces execution
+    print item
+# u'|top'
+# u'|front'
+```
+
+calling `tuple()`, `list()` or `dict()` on a Stream will also make it execute:
+```
+tuple(Cameras())  
+# Result: (u'frontShape', u'perspShape', u'sideShape', u'topShape') # 
+
+list(Scene().only('polyCreator'))
+# Result: [u'polyCube1', u'polyCube2', u'polyCube3', u'polyUnite1'] # 
+```
+
+You can also check for contents using built in python checks like `in`, `any`, or `all`.  These will also make the query execute :
+```
+u'|top' in Cameras()
+# True
+
+u'|pCube1' in Cameras()
+# False
+
+any(Meshes().like('cube'))
+# True
+```
+
+#### Streams as sets
 
 Streams can be combined using set-like operators:
 ```
@@ -52,11 +86,17 @@ Cameras(my_list_of_cameras)
 
 In a case like this anything in the initial argument which does not match the node type will be filtered out. 
 
-To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  The most common minq pattern is to start big and narrow down:
+To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  
+### Chaining
+
+Since stream methods usually return streams, it's usually convenient to chain a block of operations into one statement.  For example
 
 ```
-    Scene().like('character').only(IKHandles)
+    Scene().like('character').get(AllChildren).only(IKHandles).get(Parents)
 ```
+
+will find the parents of  ikHandles in the scene belonging to the root node 'character'.  Along the way it create 5 different streams -- but written this way it doesn't require temporary variables to store intermediate results.
+
 
 ------
 ## Methods
@@ -246,4 +286,3 @@ is provided, the result will be sorted with that key.
 
 This operation has to exhaust the incoming stream, so it is more memory and performance intensive than other
 minq operations.
-
