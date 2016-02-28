@@ -32,43 +32,144 @@ Stream(['topShape', 'frontShape', 'perspShape', 'sideShape])
 are functionally interchangeable in a typical maya scene.
 
 
-methods
+Methods
 -------
+
 
 Every stream offers the following methods:
 
-###append(*args, **kwargs)
+----
+###Filtering
 
-###cache(self)
-returns a Stream wrapped around a the cached result of this query.
+These methods are used to narrow the scope of a stream by removing objects based on name, attribute values or other criteria.
 
-###distinct(self)
-Returns a new stream which contains no duplicate elements. If the incoming stream contains items that can't be hashed, will raise an exception
 
-###execute(self)
-evaluate all of the queries in this Stream and return the result as a list
+####only(*object_types, namespace=None)
+Returns a new stream containing only items of the supplied types.  The types can be string typenames (such as
+'transforms' or 'shapes') or they can be minq.core.NodeType classes.  So
+```
+   this_stream.only('transform')
+```
+and
+```
+   this_stream.only(Transform)
+```
+are equivalent.
 
-###first(self)
-return the first item in this stream as a single value (not a stream)
+A handful of special NodeTypes (such as ObjectsOnly or Assemblies) can't be combined with others in a single call. If you try to use one of those as part of a single `only()` a minq will raise a `QueryException`.
 
-###flatten(self)
-turns a stream containing multiple iterables (for example, the result of a get()) into a single stream.
+if the optional namespace keyword is passed, this limits the stream to a given namespace.  You can use with with or without a node type filter:
 
-###foreach(self, func)
-Returns a stream containing the results of <func> applied to everything in the stream
+``` 
+    my_stream.only(Meshes, namespace='character1')
+    character2_root = Assemblies().only(namespace = 'character2').first()
+```
 
-###get(self, *args, **kwargs)
-Returns a new stream which applies a minq.core.Projection class to this stream.  Projections are operations
-which replace the incoming stream with a new stream (rather than subsetting the original stream). For example:
+
+####where(filter_function)
+Given a callable filter function, returns a new stream containing only  items  for which the filter function
+return a truth-tested value.  
+
+```
+    def too_large_to_export (obj):
+        return cmds.polyEvaluate(obj, v=True) > 16535
+
+    non_exportable = Meshes().where(too_large_to_export)
+```
+
+where supports a special factory class to generate some kinds of test functions for you (see [minq.item] for more details).
+
+```
+     above_origin = Transforms.where(item.tx >= 0)
+```
+
+
+####where_not( filter_function)
+a convenience wrapper for 'where' that inverts the result -- useful for not having to make a lambda
+just to invert a common function
+
+####having( attrib)
+Returns a stream of objects with the supplied attribute.  For example 
+```
+	Transforms().having('attrib_name')
+```
+returns only transform nodes with the a custom attribute named `attrib_name`.  This is equivalent to `cmds.ls("*.attrib_name", o=True)`
+
+####like(regex, exact=False)
+Given a string regular expression, returns a new stream containing only items where the regex finds a match.
+By default this allows subset metches using re.search, but if the optional 'exact' flag is set to True,
+the matches must be complete using re.match
+
+If the incoming stream contains items that can't be converted to strings, will raise an exception
+
+Expanding and transforming streams
+================================
+
+
+####foreach(func)
+Returns a stream containing the results of `func` applied to everything in the stream.  Func may return any kind of value, so there's not guarantee that the resulting stream will contain only maya objects; depending on the usage that may be what you want.
+
+For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than maya strings.
+
+####get(*args, **kwargs)
+Returns a new stream which  replaces the incoming stream with a new stream (rather than subsetting the original stream). For example:
 ```
    transforms.get(Children)
 ```
 returns a streams containing the children of the stream <transforms>.
 
-###having(self, attrib)
-Returns a stream of objects with the supplied attribute
+Valid operations for `get()` are defined in the [minq.Projections] submodule.  The most common ones are:
 
-###join(self, **streams)
+: Children:
+   The immediate children of the current stream
+
+: Parents:
+   The immediate parents of the current stream
+
+: AllChildren:
+   Everything in the Maya DAG below the contents of the current stream 
+
+: AllParents:
+   Everything in the Maya DAG above the contents of the current stream
+
+: History:
+   The upstream history for everything in the current stream
+
+: Future:
+	The downstream history for everything in the current Stream
+
+: Connections:
+    All of the DAG connections for the everything in the current stream
+
+####append(*args, **kwargs)
+Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  
+
+
+Stream management
+================
+These functions are used to manage streams.
+
+
+####cache()
+returns a Stream wrapped around a the cached result of this query.
+
+####distinct()
+Returns a new stream which contains no duplicate elements. If the incoming stream contains items that can't be hashed, will raise an exception
+
+####execute()
+Evaluate all of the queries in this Stream and return the result as a list.  It's more idiomatic to use `list(your_stream)` but it is sometimes helpful to be certain exactly when a query will be fired off.
+
+####first()
+Returns the first item in this stream as a single value (*not* a stream)
+
+####flatten()
+Turns a stream containing multiple iterables (for example, the result of a get()) into a single stream.
+
+####split(number_of_streams)
+Returns multiple 'copies' of this stream which can be iterated independently without re-calling the query.  This is especially handy in conjunction with `join()`
+
+
+####join(**streams)
 given a collection of named streams, return a table-like stream in which each 'row' has named values
 corresponding to the original stream. This is used for coordinating multiple streams: for example:
 ```
@@ -99,56 +200,29 @@ separately -- but this pattern works for any arbitrary combination of attributes
 in the stream have the attribute.  In this form the query is issued to maya only once per stream, which is a big
 advantage over individually calling getAttr many times over.
 
-###like(self, regex, exact=False)
-given a string regular expression, returns a new stream containing only items where the regex finds a match.
-By default this allows subset metches using re.search, but if the optional 'exact' flag is set to True,
-the matches must be complete using re.match
 
-If the incoming stream contains items that can't be converted to strings, will raise an exception
+Formatting
+===========
 
-###long(self)
+These functions format the output of the stream. By default minq always returns long names, but depending on the operations you try 
+
+####long(self)
 Returns a new stream containing the long names of items in this stream. Any items which are not maya nodes in
 the stream will be filtered out.
 
-###only(self, *pred, **kwargs)
-Returns a new stream containing only items of the supplied types.  The types can be string typenames (such as
-'transforms' or 'shapes') or they can be minq.core.NodeType classes.  So
-```
-   this_stream.only('transform')
-```
-and
-```
-   this_stream.only(Transform)
-```
-are equivalent.
-
-A handful of NodeTypes (such as ObjectsOnly or Assemblies) can't be combined with others in a single call:
-
-if the optional namespace keyword is passed, this limits the stream to a given namespace
-
-###short(self)
+####short(self)
 Returns a new stream containing the short names of items in this stream. Any items which are not maya nodes in
 the stream will be filtered out.
 
-###sort(self, key)
+####sort(key)
 returns a Stream which sorts the incoming stream using the default Python sort. If the optional key function
 is provided, the result will be sorted with that key.
 
 This operation has to exhaust the incoming stream, so it is more memory and performance intensive than other
 minq operations.
 
-###split(self, number_of_streams)
-Returns multiple 'copies' of this stream which can be iterated independently without re-calling the query.
 
-###uuid(self)
+####uuid(self)
 Returns a new stream containing the uuids of items in this stream. Any items which are not maya nodes in the
 stream will be filtered out.
-
-###where(self, pred)
-given a callable filter function, returns a new stream containing only  items  for which the filter function
-return a truth-tested value
-
-###where_not(self, pred)
-a convenience wrapper for 'where' that inverts the result -- useful for not having to make a lambda
-just to invert a common function
    
