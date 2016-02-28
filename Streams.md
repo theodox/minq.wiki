@@ -177,7 +177,7 @@ returns a streams containing the children of the stream <transforms>.
 Valid operations for `get()` are defined in the [minq.Projections] submodule.  The most common ones are:
 
 |Name|Returns|
-|----:|-----:|
+|----:|:-----|
 |Children| The immediate children of the current stream|
 |Parents|The immediate parents of the current stream|
 |AllChildren|Everything in the Maya DAG below the contents of the current stream |
