@@ -1,8 +1,7 @@
-class Stream(__builtin__.object)
-Represents an arbitrary stream of values.  Usually -- but not always -- this is a stream of Maya node names.
-Usually -- but not always -- this stream is a 'stored query', like a SQL statment: it's not a list of saved
+A minq Stream represents an arbitrary stream of values.  Usually -- but not always -- this is a stream of Maya node names.
+Usually -- but not always -- this stream is a 'stored query', like a SQL statement: it's not a list of saved
 values but rather a chain of operations.  This allows you to manipulate queries themselves, rather than their
-contents
+contents.  
 
 Streams can be combined using set-like operators:
 
