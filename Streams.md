@@ -101,9 +101,8 @@ the matches must be complete using re.match
 
 If the incoming stream contains items that can't be converted to strings, will raise an exception
 
-Expanding and transforming streams
-================================
-
+-----
+###Expanding and transforming streams
 
 ####foreach(func)
 Returns a stream containing the results of `func` applied to everything in the stream.  Func may return any kind of value, so there's not guarantee that the resulting stream will contain only maya objects; depending on the usage that may be what you want.
@@ -143,11 +142,9 @@ Valid operations for `get()` are defined in the [minq.Projections] submodule.  T
 ####append(*args, **kwargs)
 Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  
 
-
-Stream management
-================
+-----
+###Stream management
 These functions are used to manage streams.
-
 
 ####cache()
 returns a Stream wrapped around a the cached result of this query.
@@ -200,19 +197,23 @@ in the stream have the attribute.  In this form the query is issued to maya only
 advantage over individually calling getAttr many times over.
 
 
-Formatting
-===========
+------------
+###Formatting
 
 These functions format the output of the stream. By default minq always returns long names, but depending on the operations you try 
 
 ####long(self)
 Returns a new stream containing the long names of items in this stream. Any items which are not maya nodes in
-the stream will be filtered out.
+the stream will be filtered out.  Minq 
 
 ####short(self)
 Returns a new stream containing the short names of items in this stream. Any items which are not maya nodes in
 the stream will be filtered out.
 
+####uuid(self)
+Returns a new stream containing the uuids of items in this stream. Any items which are not maya nodes in the
+stream will be filtered out.
+   
 ####sort(key)
 returns a Stream which sorts the incoming stream using the default Python sort. If the optional key function
 is provided, the result will be sorted with that key.
@@ -220,8 +221,3 @@ is provided, the result will be sorted with that key.
 This operation has to exhaust the incoming stream, so it is more memory and performance intensive than other
 minq operations.
 
-
-####uuid(self)
-Returns a new stream containing the uuids of items in this stream. Any items which are not maya nodes in the
-stream will be filtered out.
-   
