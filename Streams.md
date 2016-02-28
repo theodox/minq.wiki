@@ -30,18 +30,15 @@ Stream(['topShape', 'frontShape', 'perspShape', 'sideShape])
 
 are functionally interchangeable in a typical maya scene.
 
+------
+## Methods
 
-Methods
--------
-
-
-Every stream offers the following methods:
+Every stream offers the same set of methods, which can be used to filter, transform or format its contents.
 
 ----
 ###Filtering
 
 These methods are used to narrow the scope of a stream by removing objects based on name, attribute values or other criteria.
-
 
 ####only(*object_types, namespace=None)
 Returns a new stream containing only items of the supplied types.  The types can be string typenames (such as
@@ -104,11 +101,7 @@ If the incoming stream contains items that can't be converted to strings, will r
 -----
 ###Expanding and transforming streams
 
-####foreach(func)
-Returns a stream containing the results of `func` applied to everything in the stream.  Func may return any kind of value, so there's not guarantee that the resulting stream will contain only maya objects; depending on the usage that may be what you want.
-
-For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than maya strings.
-
+These functions change the content of a stream: for example, given a stream of shapes they might be used to return a stream of transforms which are the parents of those shapes.  Streams can also return values which aren't Maya objects; you can use a function like `get(Values)` to get the values of a given attribute on every object in a stream with one call.
 ####get(*args, **kwargs)
 Returns a new stream which  replaces the incoming stream with a new stream (rather than subsetting the original stream). For example:
 ```
@@ -141,6 +134,11 @@ Valid operations for `get()` are defined in the [minq.Projections] submodule.  T
 
 ####append(*args, **kwargs)
 Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  
+
+####foreach(func)
+Returns a stream containing the results of `func` applied to everything in the stream.  Func may return any kind of value, so there's not guarantee that the resulting stream will contain only maya objects; depending on the usage that may be what you want.
+
+For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than maya strings.
 
 -----
 ###Stream management
