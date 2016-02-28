@@ -5,7 +5,7 @@ These classes can be used for two different roles: to initiate a stream, or to f
 ```
 Meshes()
 ```
-creates a [Stream]() of maya mesh nodes.  If you print out `Meshes()` you'll get a list of all the meshes in the scene -- the same list you'd get back from typing `cmds.ls(type='mesh').  
+creates a [Stream()](https://github.com/theodox/minq/wiki/Streams)] of maya mesh nodes.  If you print out `Meshes()` you'll get a list of all the meshes in the scene -- the same list you'd get back from typing `cmds.ls(type='mesh').  
 
 If you pass a list of objects to one of the node classes, you will get a stream limited to of objects _only of that type`.  So, for exmaple:
 
