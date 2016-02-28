@@ -21,6 +21,7 @@ Pre-defined node types
 This table lists the pre-defined node types 
 
 | Class Name| Maya type string | Notes | 
+| ------------- |:-------------:| -----:|
 |Existing | 'entity'| Use this to filter for actual scene objects in an arbitrary stream |
 |Transforms | 'transform'| |
 |Constraints | 'constraint'| |
