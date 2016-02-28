@@ -4,31 +4,59 @@ values but rather a chain of operations.  This allows you to manipulate queries 
 contents.  
 
 Streams can be combined using set-like operators:
-
+```
 stream1 + stream2
-
+```
 returns a new stream containing the combined contents of both streams (duplicate values are removed)
-
+```
 stream1 - stream2
-
+```
 returns items that are only present in stream1 and not stream2
-
+```
 stream1 & stream2
+```
+returns only items that are common to both streams.  In all cases the result of the operation is new stream -- and, like the 
 
-returns only items that are common to both streams.
+### Creating a stream.
 
-Most streams are created by a NodeType-derived class: for example,  Meshes()  will yield all
-of the poly meshes in the scene as a Stream, while Transforms() will yield all the transforms.
-However you can 'initialize' a stream with a list or tuple if you already know the names
-of nodes or objects you're looking for: for example,
+Technically you can create a stream with any iterable value:  so 
 
-Cameras()
+```
+Stream(['top', 'persp'])
+```
+will create a valid stream that could be used for any minq operations.  For that matter
 
-and
+```
+Stream([1,2,3])
+```
+will work as well - although of most minq operations will filter out those non-maya-object values.  minq offers as convenience function for creating a stream without the extra punctuation: in preference to `Stream()` you'll usually start a stream like this:
+```
+using("top")....
+```
+`using()`  takes Python variable arguments, so you can pass more than one object:
+```
+using("top", "persp")
+```
+is equivalent to `Stream(['top', 'persp']).
 
-Stream(['topShape', 'frontShape', 'perspShape', 'sideShape])
+However, in  actual use most streams are created by a [NodeType] class: for example,  `Meshes()`  will yield all
+of the poly meshes in the scene as a Stream, while `Transforms()` will yield all the transforms. You can also 'initialize' a stream with a list or tuple if you already know the names of nodes or objects you're looking for: for example, you could start with only some cameras like this:
 
-are functionally interchangeable in a typical maya scene.
+```
+Cameras(['topShape', 'sideShape])
+```
+or 
+```
+Cameras(my_list_of_cameras)
+```
+
+In a case like this anything in the initial argument which does not match the node type will be filtered out. 
+
+To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  The most common minq pattern is to start big and narrow down:
+
+```
+    Scene().like('character').only(IKHandles)
+```
 
 ------
 ## Methods
