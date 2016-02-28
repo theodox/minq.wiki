@@ -35,22 +35,6 @@ any(Meshes().like('cube'))
 # True
 ```
 
-#### Streams as sets
-
-Streams can be combined using set-like operators:
-```
-stream1 + stream2
-```
-returns a new stream containing the combined contents of both streams (duplicate values are removed)
-```
-stream1 - stream2
-```
-returns items that are only present in stream1 and not stream2
-```
-stream1 & stream2
-```
-returns only items that are common to both streams.  In all cases the result of the operation is new stream -- and, like the 
-
 ### Creating a stream.
 
 Technically you can create a stream with any iterable value:  so 
@@ -87,6 +71,7 @@ Cameras(my_list_of_cameras)
 In a case like this anything in the initial argument which does not match the node type will be filtered out. 
 
 To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  
+
 ### Chaining
 
 Since stream methods usually return streams, it's usually convenient to chain a block of operations into one statement.  For example
@@ -97,14 +82,28 @@ Since stream methods usually return streams, it's usually convenient to chain a 
 
 will find the parents of  ikHandles in the scene belonging to the root node 'character'.  Along the way it create 5 different streams -- but written this way it doesn't require temporary variables to store intermediate results.
 
+#### Streams as sets
+
+Streams can be combined using set-like operators:
+```
+stream1 + stream2
+```
+returns a new stream containing the combined contents of both streams (duplicate values are removed)
+```
+stream1 - stream2
+```
+returns items that are only present in stream1 and not stream2
+```
+stream1 & stream2
+```
+returns only items that are common to both streams.  In all cases the result of the operation is new stream -- and, like the 
 
 ------
 ## Methods
 
 Every stream offers the same set of methods, which can be used to filter, transform or format its contents.
 
-----
-###Filtering
+###Filtering Methods
 
 These methods are used to narrow the scope of a stream by removing objects based on name, attribute values or other criteria.
 
@@ -167,7 +166,7 @@ the matches must be complete using re.match
 If the incoming stream contains items that can't be converted to strings, will raise an exception
 
 -----
-###Expanding and transforming streams
+###Expansion and Transformation Methods
 
 These functions change the content of a stream: for example, given a stream of shapes they might be used to return a stream of transforms which are the parents of those shapes.  Streams can also return values which aren't Maya objects; you can use a function like `get(Values)` to get the values of a given attribute on every object in a stream with one call.
 ####get(*args, **kwargs)
@@ -209,7 +208,8 @@ Returns a stream containing the results of `func` applied to everything in the s
 For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than maya strings.
 
 -----
-###Stream management
+###Stream Management Methods
+
 These functions are used to manage streams.
 
 ####cache()
@@ -228,7 +228,7 @@ Returns the first item in this stream as a single value (*not* a stream)
 Turns a stream containing multiple iterables (for example, the result of a get()) into a single stream.
 
 ####split(number_of_streams)
-Returns multiple 'copies' of this stream which can be iterated independently without re-calling the query.  This is especially handy in conjunction with `join()`
+Returns multiple 'copies' of this stream which can be iterated independently without actually re-executing the query.  This is especially handy in conjunction with `join()`.
 
 
 ####join(**streams)
