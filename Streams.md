@@ -140,12 +140,11 @@ return a truth-tested value.
     non_exportable = Meshes().where(too_large_to_export)
 ```
 
-where supports a special factory class to generate some kinds of test functions for you (see [minq.item] for more details).
-
+where supports a special factory class to generate some kinds of test functions for you in a more succinct way:
 ```
      above_origin = Transforms.where(item.tx >= 0)
 ```
-
+For details see [Attribute Queries](https://github.com/theodox/minq/wiki/Attribute-queries)
 
 ####where_not( filter_function)
 a convenience wrapper for 'where' that inverts the result -- useful for not having to make a lambda
