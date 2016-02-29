@@ -1,6 +1,6 @@
 One big advantage of using streams, compared to looping over individual values and calling function on them one at at time, is that you can bundle up and dispatch a large number of queries at once.  For example, if you wanted to collect the `translateX` of a list of nodes, you'd usually loop over the list, call `cmds.getAttr()` on each node, and store the results.  This would mean as many `getAttr()`s as you had node.  In contrast the minq equivalent:
 
-```
+```python
 my_list_of_stuff.get(Attribute, 'tx').get(Values)
 ```
 will only call `getAttr` once: it will retrieve all of the values in a single call (this works with `cmds.getAttr()` too - it's just cumbersome to set up and code inside a loop).  For large scenes this can be as much as 40% faster than the looped alternative.
