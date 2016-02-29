@@ -7,12 +7,12 @@ will only call `getAttr` once: it will retrieve all of the values in a single ca
 
 Since so many query operations fall into this pattern, it's minq provides a utility class for creating these kinds of bulk attribute calls and using them as filters without extra operations.  The class `minq.item` (note the casing!) is a query factory; if you pass it to a `where()` clause it will create a stream-based query for you automatically:
 
-```
+```python
 Meshes().get(Parents).where(item.tx > 50)
 ```
 will return the parents of any mesh where the parent node has a `translateX` larger than 50.  Under the hood `item.tx > 50` is evaluated to produce an anonymous callable function:  in fact, you can use it outside of the `where` clause:
 
-```
+```python
 test = item.tx > 50
 print test('pCube1')
 # False
