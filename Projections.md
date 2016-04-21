@@ -2,7 +2,7 @@ Most of the work you do with [[streams|Streams]] is [[filtering|Filters]]: winno
 
 The generic database term for this kind of query is a 'projection' - but that's just a somewhat arbitrary way of saying 'an operation which replaces the contents of a stream with new data based on the existing data'.
 
-### get() to change the stream contents
+### `get()` to change the stream contents
 
 Projection operations are all triggered with the `get()` function on a stream.  For example if you had a stream that contained the names of some camera transforms, you could get the actual cameras like this:
 
@@ -18,7 +18,7 @@ but adding the `get()` clause will cause the result to become
 
 In general any `get()` query will *replace the incoming stream* with a new stream
 
-### append() to add to a stream
+### `append()` to add to a stream
 
 Sometimes you'll want to keep the stream you have before transforming it with a projection. In the above example, you might want to keep the camera transforms as well as the camera shapes.  The `append()` function will perform the same operation (since the operator here is `Children`, that's basically `cmds.listRelatives, c=True`) and add it on to the stream already there:
 
@@ -28,7 +28,7 @@ Sometimes you'll want to keep the stream you have before transforming it with a 
 
 ---
 
-# Projection operators
+## Projection operators
 
 Here are all of the operations which can be used with `get()` and `append()`:
 
@@ -44,6 +44,7 @@ Here are all of the operations which can be used with `get()` and `append()`:
 | Connections | | y | Get the node connections for all items in the stream (= `listConnections()`)|
 | Attribute | y | | Get an attribute string for each item. Pass in the attribute string as an argument|
 | Values | | | If the incoming stream contains attributes (see above), returns a stream of the corresponding values|
+| AttribValues | y | | Combines `Attributes` and `Values` into one operation: pass in the attribute name(s) as arguments|
 
    
 #### Attribute
@@ -89,9 +90,14 @@ is equivalent to
 
 #### Counts
 
-There are several related classes which use the same strategy as `AttribValues` to get the size of array attributes, particularly commonly used ones like vertex or face counts.  They are:
+There are several related classes which use the same strategy as `AttribValues` to get the size of array attributes, particularly commonly used ones like vertex or face counts.  Generically they'll look likes this:
 
-VertCount
+     Meshes().get(VertCount)
+     #Stream([245, 123, 595,...])
+
+The available count operations are:
+
+#####VertCount
 Get the vertex counts of a mesh stream
 
 ##### FaceCount
