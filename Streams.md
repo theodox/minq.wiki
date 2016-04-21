@@ -1,7 +1,7 @@
 A minq Stream represents an arbitrary stream of values.  Usually -- but not always -- this is a stream of Maya node names.
 
 In reality a Stream is a 'stored query', like a SQL statement: it's not a list of saved
-values but rather a chain of operations.  Simply declaring the stream _does not cause maya to do anything_:  the stream only issues commands and returns results when nned.  This happens when you iterate over a stream or call its `execute()` method:
+values, but rather a description of a chain of operations.  Simply declaring the stream _does not cause Maya to do anything_:  the stream only issues commands and returns results when executed.  This happens when you iterate over a stream or call its `execute()` method:
 
 ```
 q = Scene(['top', 'front'])
@@ -47,7 +47,11 @@ will create a valid stream that could be used for any minq operations.  For that
 ```
 Stream([1,2,3])
 ```
-will work as well - although of most minq operations will filter out those non-maya-object values.  minq offers as convenience function for creating a stream without the extra punctuation: in preference to `Stream()` you'll usually start a stream like this:
+will work as well - although of most minq operations will filter out those non-maya-object values.  
+
+##### 'using' for starting from a known object
+
+minq offers as convenience function for creating a stream without the extra punctuation: in preference to `Stream()` you'll usually start a stream like this:
 ```
 using("top")....
 ```
@@ -57,7 +61,9 @@ using("top", "persp")
 ```
 is equivalent to `Stream(['top', 'persp']).
 
-However, in  actual use most streams are created by a [NodeType](https://github.com/theodox/minq/wiki/Node-Types)  class: for example,  `Meshes()`  will yield all
+##### creating streams from a type
+
+Another common way to create a stream is with a  [[NodeType|Node-Types]] class: for example,  `Meshes()`  will yield all
 of the poly meshes in the scene as a Stream, while `Transforms()` will yield all the transforms. You can also 'initialize' a stream with a list or tuple if you already know the names of nodes or objects you're looking for: for example, you could start with only some cameras like this:
 
 ```
@@ -70,7 +76,7 @@ Cameras(my_list_of_cameras)
 
 In a case like this anything in the initial argument which does not match the node type will be filtered out. 
 
-To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or maya entities in the scene respectively.  
+To find objects in the scene without knowing types, you'll typically start with either `Scene()` or `Everything()`, which return all of the dagNodes or Maya entities in the scene respectively.  
 
 #### Chaining
 
@@ -187,12 +193,16 @@ Valid operations for `get()` are defined in the [minq.Projections] submodule.  T
 |Connections|All of the DAG connections for the everything in the current stream|
 
 ####append(*args, **kwargs)
-Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  
+Takes the same arguments as `get()`, but rather than replacing the current stream it appends the results to the existing stream.  For example to get a list of meshes and their parent transforms:
+
+     Meshes().append(Parents)
+
+
 
 ####foreach(func)
 Returns a stream containing the results of `func` applied to everything in the stream.  Func may return any kind of value, so there's not guarantee that the resulting stream will contain only maya objects; depending on the usage that may be what you want.
 
-For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than maya strings.
+For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as PyNodes, rather than Maya strings.
 
 -----
 ###Stream Management Methods
@@ -200,7 +210,8 @@ For PyMel users, `stream.foreach(PyNode)`  will return the results of a query as
 These functions are used to manage streams.
 
 ####cache()
-returns a Stream wrapped around a the cached result of this query.
+returns a Stream wrapped around a the cached result of this query.  This is used primarily to control when a query gets executed - if you're planning a complex branching operation using one query specialized into several sub-queries, you can
+use `cache()` to make sure you don't issue the query too many times.
 
 ####distinct()
 Returns a new stream which contains no duplicate elements. If the incoming stream contains items that can't be hashed, will raise an exception
@@ -209,7 +220,7 @@ Returns a new stream which contains no duplicate elements. If the incoming strea
 Evaluate all of the queries in this Stream and return the result as a list.  It's more idiomatic to use `list(your_stream)` but it is sometimes helpful to be certain exactly when a query will be fired off.
 
 ####first()
-Returns the first item in this stream as a single value (*not* a stream)
+Returns the first item in this stream as a single value.  Note that the result is **not** a stream.
 
 ####flatten()
 Turns a stream containing multiple iterables (for example, the result of a get()) into a single stream.
