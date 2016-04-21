@@ -12,7 +12,7 @@ If you pass a list of objects to one of the node classes, you will get a stream 
 ```
 Meshes(['pCube1', 'perspShape'])
 ````
-will produce a stream but the stream will be *empty*:  `pCube1` is a _transforn_, not a mesh, and `perspShape` is a camera and not a mesh.  THis is similar to the behavior of `cmds.ls(*objects, type='mesh').  
+will produce a stream but the stream will be *empty*:  `pCube1` is a _transform_, not a mesh, and `perspShape` is a camera and not a mesh.  This is similar to the behavior of `cmds.ls(*objects, type='mesh').  
 
 
 Pre-defined node types
