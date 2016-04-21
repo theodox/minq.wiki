@@ -5,7 +5,7 @@ my_list_of_stuff.get(Attribute, 'tx').get(Values)
 ```
 will only call `getAttr` once: it will retrieve all of the values in a single call (this works with `cmds.getAttr()` too - it's just cumbersome to set up and code inside a loop).  For large scenes this can be as much as 40% faster than the looped alternative.
 
-Since so many query operations fall into this pattern, it's minq provides a utility class for creating these kinds of bulk attribute calls and using them as filters without extra operations.  The class `minq.item` (note the casing!) is a query factory; if you pass it to a `where()` clause it will create a stream-based query for you automatically:
+Since so many query operations fall into this pattern, minq provides a utility class for creating these kinds of bulk attribute calls and using them as filters without extra operations.  The class `minq.item` (note the casing!) is a query factory; if you pass it to a `where()` clause it will create a stream-based query for you automatically:
 
 ```python
 Meshes().get(Parents).where(item.tx > 50)
