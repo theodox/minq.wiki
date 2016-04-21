@@ -11,4 +11,7 @@ The `only()` function of a stream filters by Maya [[node types|Node-Types]].  Fo
 will yield only mesh nodes: it's equivalent to `cmds.ls(type=`mesh`)
 
 ##  `where()` to filter by a condition
+TBD
 
+## `like()` to filter by name
+TBD
