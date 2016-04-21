@@ -25,7 +25,19 @@ Sometimes you'll want to keep the stream you have before transforming it with a 
      print using('top', 'side', 'persp').append(Children)
      Stream([u'|top', u'|side', u'|persp', u'|top|topShape', u'|side|sideShape', u'|persp|perspShape'])
 
+### `foreach()` to use arbitrary functions
 
+Sometimes you'll want to use some code of your own to transform a stream.  The `foreach()` function applies a one-argument callable to every item in the stream and returns the result, which can be anything the functions returns. An impractical example might be:
+
+    print Cameras().short().foreach(lambda p: p.upper()) 
+    # Stream([u'FRONTSHAPE', u'PERSPSHAPE', u'SIDESHAPE', u'TOPSHAPE'])
+
+A more practical example for PyMel users would be 
+
+    print Cameras().foreach(pm.PyNode)
+    Stream([nt.Camera(u'frontShape'), nt.Camera(u'perspShape'), nt.Camera(u'sideShape'), nt.Camera(u'topShape')])
+
+which converts Maya string names into PyNodes.  In general, `foreach()` will be slower than the native minq equivalent: For example, you would prefer `Meshes().get(History)` to `Meshes().foreach(cmds.listHistory)` since the former executes only one function call and the latter does one for each item in the stream. 
 ---
 
 ## Projection operators
