@@ -149,7 +149,7 @@ return a truth-tested value.
 ```
      above_origin = Transforms.where(item.tx >= 0)
 ```
-For details see [Attribute Queries](https://github.com/theodox/minq/wiki/Attribute-queries)
+For details see [[Attribute Queries|Attribute-queries]]
 
 ####where_not( filter_function)
 a convenience wrapper for 'where' that inverts the result -- useful for not having to make a lambda
