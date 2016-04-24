@@ -44,3 +44,19 @@ Using `item` is also faster than a `getAttr` filter function as well: see [[Atri
      Cameras().like('r')
      # Result: Stream([u'|front|frontShape', u'|persp|perspShape']) # 
 
+You can however force like to require an exact match by passing the `exact` flag. Thus:
+
+     Cameras().like('r', exact=True)
+     # Result: Stream([]) # 
+     # no match because 'r' by itself is not a regex match
+     # but add in the necessary wildcards...
+     Cameras().like('.*r.*', exact=True)
+     # Result: Stream([u'|front|frontShape', u'|persp|perspShape']) # 
+
+It's important to remember that by default, minq streams contain **full path names**, so objects deep in a hierarchy will still be found by `like` if one of their parents are!  Sometimes that's a very useful feature -- you can find everything under 'r_shoulder' with a single `like()` query -- but sometimes it produces false positives.  Since `like` is a regular expression, however, you can limit matches to the end of a path name using the `$`. In this example a plain check on 'arm' would collect hands and fingers because of the path name, but `arm$` only collects items which _end_ with "arm".
+
+    Joints().like('arm$')
+    # Result: Stream([u'LeftArm', u'LeftForeArm', u'RightArm', u'RightForeArm']) # 
+
+You can use any Python regular expression as an argument; for example `Joints().like('spine[24]$')` will find `Spine2` and `Spine4` but not `Spine1` or `Spine3` (for a great python regex tester, check out [Pythex.org](http:\\pythex.org)).
+
