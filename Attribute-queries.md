@@ -1,11 +1,22 @@
+
+## Collecting attribute values in bulk
+
 One big advantage of using streams, compared to looping over individual values and calling function on them one at at time, is that you can bundle up and dispatch a large number of queries at once.  For example, if you wanted to collect the `translateX` of a list of nodes, you'd usually loop over the list, call `cmds.getAttr()` on each node, and store the results.  This would mean as many `getAttr()`s as you had node.  In contrast the minq equivalent:
 
 ```python
 my_list_of_stuff.get(Attribute, 'tx').get(Values)
 ```
-will only call `getAttr` once: it will retrieve all of the values in a single call (this works with `cmds.getAttr()` too - it's just cumbersome to set up and code inside a loop).  For large scenes this can be as much as 40% faster than the looped alternative.
+will only call `getAttr` once: it will retrieve all of the values in a single call (this works with `cmds.getAttr()` too - it's just cumbersome to set up and code inside a loop).  For large scenes this can be as much as 40% faster than the looped alternative.  
 
-Since so many query operations fall into this pattern, minq provides a utility class for creating these kinds of bulk attribute calls and using them as filters without extra operations.  The class `minq.item` (note the casing!) is a query factory; if you pass it to a `where()` clause it will create a stream-based query for you automatically:
+You  can also combine the two parts of that stream -- the calls to `get(Attribute)` and `get(Values)` -- into a single `get` using `AttributeValues`.  These are identical Maya operations, so there's no performance change; but it's a bit less typing 
+
+```python
+my_list_of_stuff.get(AttributeValues, 'tx')
+```
+
+## Filtering on attribute values
+     `
+Since so many query operations fall into the pattern of _if this item's attribute is X_, minq provides a utility class for creating these kinds of bulk attribute calls and using them as filters without extra operations.  The class `minq.item` (note the casing!) is a query factory; if you pass it to a `where()` clause it will create a stream-based query for you automatically:
 
 ```python
 Meshes().get(Parents).where(item.tx > 50)
