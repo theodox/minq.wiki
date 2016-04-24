@@ -37,6 +37,15 @@ instead of
 
 Using `item` is also faster than a `getAttr` filter function as well: see [[Atribute Queries|Attribute-queries]] for more details.
 
+## `having()` to filter by attribute existence
+
+If you want to narrow to a set of objects which have a certain attribute, the `having()` filter will pass only objects which have the attribute in question.  This doesn't check the value of the attribute, only it's existence.  For example
+
+    Shapes().having('orthographic')
+    # Result: Stream([u'|front|frontShape', u'|persp|perspShape', u'|side|sideShape', u'|top|topShape']) # 
+
+`having` uses `cmds.ls(o=True)` so it's very fast, even compared to an attribute query created with `item`.
+
 ## `like()` to filter by name
 
 `like()` is used to filter object names as strings.  In its simplest form it simply does a **case insensitive** partial match:  if you pass in a sub-string as an argument, it will match any occurrence:
