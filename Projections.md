@@ -4,7 +4,7 @@ The generic database term for this kind of query is a 'projection' - but that's 
 
 ### `get()` to change the stream contents
 
-Projection operations are all triggered with the `get()` function on a stream.  For example if you had a stream that contained the names of some camera transforms, you could get the actual cameras like this:
+Projection operations are all triggered with the `get()` function on a stream.  For example if you had a stream that contained the names of some camera _transforms_, you could get the camera _shapes_ themselves like this:
 
      using('top', 'side', 'persp').get(Children)
 
