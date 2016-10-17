@@ -6,6 +6,4 @@ Minq is a standard python package with no dependencies. place the minq folder wh
 Licensing
 -----------
 
-Licensing
-
 This project is provided under the MIT license: you're free to use as you like, providing you retain the copyright information in minq.__init__.py
