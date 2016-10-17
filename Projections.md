@@ -57,7 +57,9 @@ Here are all of the operations which can be used with `get()` and `append()`:
 | Attribute | y | | Get an attribute string for each item. Pass in the attribute string as an argument|
 | Values | | | If the incoming stream contains attributes (see above), returns a stream of the corresponding values|
 | AttribValues | y | | Combines `Attributes` and `Values` into one operation: pass in the attribute name(s) as arguments|
-
+|WorldPositions| | | Gets the worldspace positions of incoming transforms as tuples.|
+|LocalPositions| | | Gets the local positions of incoming transforms as tuples | 
+|LocalAxis| Y | Y | Gets the local x, y or z axis of incoming trandforms. Keyword "local" allows choice between world and local values. Defaults to world values|
    
 #### Attribute
 Yields a stream of attribute names for the incoming streams. For example
