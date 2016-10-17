@@ -238,7 +238,7 @@ Scene().where(cmds.listConnections)
 
 because `listConnections` returns an empty list for objects with no connections, so unconnected objects won't pass the filter (it's probably not good practice to rely on this behavior here because the intent of the code is not very explicit, however).  
 
-Since calling a function on every item in a long stream can be very expensive, minq includes a facilty for doing one common class of tests in bulk.  minq includes a special class called `item` (note the casing!) which generates queries on attributes.  For example:
+Since calling a function on every item in a long stream can be very expensive, minq includes a facility for doing one common class of tests in bulk.  minq includes a special class called `item` (note the casing!) which generates queries on attributes.  For example:
 
 ```python
 tx_over_fifty = lambda p: cmds.getAttr(p + ".tx") > 50
@@ -251,7 +251,7 @@ is equivalent to
 Meshes().where(item.tx > 50)
 ```
 
-under the hood `item.tx > 50 ` is evaluated to produce an anonymous callable function that does the same test as the lammbda: in fact you can use it without `where`
+under the hood `item.tx > 50 ` is evaluated to produce an anonymous callable function that does the same test as the lambda: in fact you can use it without `where`
 
 ``` python
 test = item.tx > 50
@@ -259,7 +259,7 @@ print test('pCube1')
 # False
 ```
 
-More importantly, using the item class to generate this kind of query tells minq to bundle up all of the `getAttr` commands in a single call, rather than issuing them one at a time. This significantly speeds up large queries.  When in doubt, of course,  you can still use a regular function, the item syntax is intended as a  convenience for common cases and not the answer to all possible problems.
+If you know that the attribute you're querying is a native Maya attribute -- one of the built-in ones like `.tx` on a transform, `.orthographic` on a camera, or `.intensity` on a light -- you can use the alternate query generator `native`.  This works just like `item` but it minq to bundle up all of the `getAttr` commands in a single call, rather than issuing them one at a time. This significantly speeds up large queries.  Unfortunately, due to the way maya works, it won't work on custom attributes (anything that shows up in using `cmds.listAttr(ud=True)`).  When in doubt use `item`, or a custom lambda.
 
 `where()` also comes in the form `where_not()`, which works in the same fashion but negates the test -- this helps you avoid writing a lambda just to invert a test function.
 
