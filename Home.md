@@ -37,8 +37,8 @@ print list(q)
 More often than not, though, you only need to iterate over the query. A minq query is automatically executed when you try to loop over it:
 
 ```python
-for item in q:
-    print item
+for each_item in q:
+    print each_item
 |front
 |persp
 |side
@@ -82,9 +82,9 @@ results = []
 meshes = cmds.ls(type='mesh') or []
 if meshes: 
     parents = cmds.listRelatives(*meshes, p=True)
-    for item in parents:
-        if re.search('wall', item):
-            results.append(item)
+    for each_item in parents:
+        if re.search('wall', each_item):
+            results.append(each_item)
 return results
 ```
 
@@ -238,7 +238,7 @@ Scene().where(cmds.listConnections)
 
 because `listConnections` returns an empty list for objects with no connections, so unconnected objects won't pass the filter (it's probably not good practice to rely on this behavior here because the intent of the code is not very explicit, however).  
 
-Since calling a function on every item in a long stream can be very expensive, minq includes a facility for doing one common class of tests in bulk.  minq includes a special class called `item` (note the casing!) which generates queries on attributes.  For example:
+minq includes a special class called `item` (note the casing!) which generates queries on attributes.  For example:
 
 ```python
 tx_over_fifty = lambda p: cmds.getAttr(p + ".tx") > 50
@@ -259,7 +259,7 @@ print test('pCube1')
 # False
 ```
 
-If you know that the attribute you're querying is a native Maya attribute -- one of the built-in ones like `.tx` on a transform, `.orthographic` on a camera, or `.intensity` on a light -- you can use the alternate query generator `native`.  This works just like `item` but it minq to bundle up all of the `getAttr` commands in a single call, rather than issuing them one at a time. This significantly speeds up large queries.  Unfortunately, due to the way maya works, it won't work on custom attributes (anything that shows up in using `cmds.listAttr(ud=True)`).  When in doubt use `item`, or a custom lambda.
+Since calling a function on every item in a long stream can be very expensive, minq includes a facility for doing one common class of tests in bulk.  If you know that the attribute you're querying is a native Maya attribute -- one of the built-in ones like `.tx` on a transform, `.orthographic` on a camera, or `.intensity` on a light -- you can use the alternate query generator `native`.  This works just like `item` and the syntax is the the same, but when executed it tells minq to bundle up all of the `getAttr` commands in a single call, rather than issuing them one at a time. This significantly speeds up large queries.  Unfortunately, due to the way maya works, it won't work on custom attributes (anything that shows up in using `cmds.listAttr(ud=True)`).  When in doubt use `item`, or a custom lambda.
 
 `where()` also comes in the form `where_not()`, which works in the same fashion but negates the test -- this helps you avoid writing a lambda just to invert a test function.
 
