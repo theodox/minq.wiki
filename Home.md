@@ -261,7 +261,32 @@ print test('pCube1')
 
 Since calling a function on every item in a long stream can be very expensive, minq includes a facility for doing one common class of tests in bulk.  If you know that the attribute you're querying is a native Maya attribute -- one of the built-in ones like `.tx` on a transform, `.orthographic` on a camera, or `.intensity` on a light -- you can use the alternate query generator `native`.  This works just like `item` and the syntax is the the same, but when executed it tells minq to bundle up all of the `getAttr` commands in a single call, rather than issuing them one at a time. This significantly speeds up large queries.  Unfortunately, due to the way maya works, it won't work on custom attributes (anything that shows up in using `cmds.listAttr(ud=True)`).  When in doubt use `item`, or a custom lambda.
 
+
 `where()` also comes in the form `where_not()`, which works in the same fashion but negates the test -- this helps you avoid writing a lambda just to invert a test function.
+item also allows you to do simple checks for parents, children, connections or history using this sort of idiom:
+
+```python
+has_kids =Transforms().where(item.has(Children))
+no_connections = DagNodes().where_not(item.has(Connections))
+```
+
+`item.has` takes the same kinds of arguments as `.get()` and returns true for any object where the `get()` would find a non-empty resul; thus `item.has(Children)` will return true for any object which has children in the outliner, and false for anything that doesn't.
+
+Related is `item.has_attr()`, which returns true for any object has a given attribute. This is the same behavior as having() (see below) but it can be useful for writing a cleaner query.
+
+> *Note*:  `having()` is faster than `where(item.has())` since it works in bulk, similar to the difference between `item` and `custom`
+
+where() also comes in the form where_not(), which works in the same fashion but negates the test -- this helps you avoid writing a lambda just to invert a test function.
+
+.having()
+---------
+
+`having()` finds objects using the existence of attributes (it does not, however, test their values). For example to find all of the objects in a scene with a custom attribute called "exportable":
+
+```python
+export_set =  Transforms().having('exportable')
+```
+> Implementation note: results of having() are always unique (as if you'd run query.having('attrib').distinct
 
 Expanding and transforming
 --------
