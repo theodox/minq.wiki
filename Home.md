@@ -286,7 +286,7 @@ where() also comes in the form where_not(), which works in the same fashion but 
 ```python
 export_set =  Transforms().having('exportable')
 ```
-> Implementation note: results of having() are always unique (as if you'd run query.having('attrib').distinct
+> *Note*: results of having() are always unique (as if you'd run query.having('attrib').distinct
 
 Expanding and transforming
 --------
